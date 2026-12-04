@@ -753,8 +753,10 @@ body { --accent:#46275d; --link:#543366; --profile-link:#4454ca; --muted:#615e66
   font-size:min(42px,3.8cqi);
 }
 @media (max-width:700px) {
+  .group-page .page-title { container-type:inline-size; }
   [data-route="group/postgraduates-undergraduates"] .page-title { grid-template-columns:minmax(0,1fr); }
-  [data-route="group/postgraduates-undergraduates"] .page-title h1 { font-size:min(38px,5.55cqi); }
+  .group-page[data-route] .page-title h1 { font-size:min(38px,9cqi); }
+  .group-title-line { display:block; }
 }
 .pub-list { max-width:85ch; }
 .pub-scope { display:block; }
@@ -800,6 +802,13 @@ body { --accent:#46275d; --link:#543366; --profile-link:#4454ca; --muted:#615e66
 }
 :is(.home-layout,.person h3,.pub-list,.contact-details) a:is(:hover,:focus-visible) { background-size:100% var(--underline,1px); text-decoration:none; }
 .section-nav { width:auto; justify-content:flex-start; flex-wrap:wrap; gap:10px; margin:0 0 24px; font-size:clamp(16px,1.5vw,18px); line-height:1.4; }
+.group-page .section-nav { flex-wrap:nowrap; }
+.group-label-full,.group-label-short { white-space:nowrap; }
+.group-label-short { display:none; }
+.group-page .section-nav[data-compact] { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.group-page .section-nav[data-compact] a { position:relative; overflow:hidden; }
+.group-page [data-compact] .group-label-full { position:absolute; left:0; visibility:hidden; width:max-content; }
+.group-page [data-compact] .group-label-short { display:inline; }
 .section-nav a,.filter-toggle {
   --button-edge:color-mix(in srgb,var(--accent) 60%,var(--paper));
   display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box;
@@ -867,12 +876,13 @@ body .contact-details dt { color:var(--accent); }
     border-bottom:1px solid var(--rule); background:var(--paper);
   }
   .home-layout .lead-portrait { grid-row:1/4; width:100%; }
-  .home-layout .profile-name { font-size:22px; }
+  .home-layout .profile-name { font-size:26px; }
   .profile-name,.affiliation,.profile-links { grid-column:2; margin:0; }
-  .affiliation { font-size:13px; line-height:1.3; margin-block:3px; }
-  .profile-links { font-size:14px; }
+  .affiliation { font-size:15px; line-height:1.35; margin-block:3px; }
+  .profile-links { font-size:16px; }
   .page-main { padding-top:20px; }
   .page-title h1 { font-size:38px; }
+  .page-title > p { justify-self:start; width:100%; text-align:left; }
   .contact-details dd.member-list { gap:4px 12px; }
 }
 @media (prefers-reduced-motion:reduce) { .main-nav a::after, :is(.section-nav,.home-layout,.person h3,.pub-list,.contact-details) a { transition:none; } }
