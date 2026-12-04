@@ -809,6 +809,13 @@ body { --accent:#46275d; --link:#543366; --profile-link:#4454ca; --muted:#615e66
 .group-page .section-nav[data-compact] a { position:relative; overflow:hidden; }
 .group-page [data-compact] .group-label-full { position:absolute; left:0; visibility:hidden; width:max-content; }
 .group-page [data-compact] .group-label-short { display:inline; }
+/* Keep both destinations readable even when the preview serves an older script. */
+@media (max-width:560px) {
+  .group-page .section-nav:not([data-labels-measured]) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .group-page .section-nav:not([data-labels-measured]) a { min-width:0; padding-inline:5px; }
+  .group-page .section-nav:not([data-labels-measured]) .group-label-full { display:none; }
+  .group-page .section-nav:not([data-labels-measured]) .group-label-short { display:inline; }
+}
 .section-nav a,.filter-toggle {
   --button-edge:color-mix(in srgb,var(--accent) 60%,var(--paper));
   display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box;

@@ -290,6 +290,25 @@ const nav = [...document.querySelectorAll('.main-nav [data-destination]')];
 let currentPage;
 let transition;
 let navigationId = 0;
+let groupNavObserver;
+
+function fitGroupNavigation(bar) {
+  bar.setAttribute('data-labels-measured','');
+  const labels = [...bar.querySelectorAll('.group-label-full')];
+  function measure() {
+    let required = parseFloat(getComputedStyle(bar).columnGap);
+    for (const label of labels) {
+      const style = getComputedStyle(label.parentElement);
+      required += label.getBoundingClientRect().width + parseFloat(style.paddingLeft) +
+        parseFloat(style.paddingRight) + parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth);
+    }
+    bar.toggleAttribute('data-compact',required > bar.getBoundingClientRect().width);
+  }
+  measure();
+  groupNavObserver = new ResizeObserver(measure);
+  groupNavObserver.observe(bar);
+  for (const label of labels) groupNavObserver.observe(label);
+}
 
 function showLinkedMember() {
   const slug = new URLSearchParams(location.hash.split('?')[1]).get('member');
@@ -309,7 +328,9 @@ function render(page) {
   const focusHeading = outlet.contains(document.activeElement);
   document.body.dataset.page = section;
   const content = document.getElementById('template-' + page).content.cloneNode(true);
+  groupNavObserver?.disconnect();
   outlet.replaceChildren(content);
+  if (section === 'group') fitGroupNavigation(outlet.querySelector('.section-nav'));
   enableDetails(outlet);
   for (const link of nav) {
     if (link.dataset.destination === section) link.setAttribute('aria-current',link.hash === '#' + page ? 'page' : 'location');
