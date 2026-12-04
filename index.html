@@ -23,7 +23,7 @@
                     <a href="#home" data-destination="home">Home</a>
                     <div class="nav-branch"><a href="#group/phd" data-destination="group">Group</a><button type="button" class="branch-toggle" aria-label="Group submenu" aria-controls="menu-group" aria-expanded="false"><span aria-hidden="true"></span></button><div id="menu-group" class="branch-menu" inert><div class="branch-surface"><a href="#group/phd">PhD Students</a><a href="#group/postgraduates-undergraduates">Postgraduate &amp;<br>Undergraduate Students</a></div></div></div>
                     <a href="#publication" data-destination="publication">Publication</a>
-                    <div class="nav-branch"><a href="#contact/lab" data-destination="contact">Contact</a><button type="button" class="branch-toggle" aria-label="Contact submenu" aria-controls="menu-contact" aria-expanded="false"><span aria-hidden="true"></span></button><div id="menu-contact" class="branch-menu" inert><div class="branch-surface"><a href="#contact/lab">Lab Contact</a><a href="#contact/members">Member Contact</a></div></div></div>
+                    <a href="#contact" data-destination="contact">Contact</a>
                 </nav>
 
             </div>
@@ -43,7 +43,7 @@
 <template id="template-home"><main class="wrap home-layout">
     <aside class="profile-column">
       <img class="lead-portrait" src="assets/people/zezhi_tang.jpg" alt="Portrait of Dr Zezhi Tang" />
-      <h2 class="profile-name">Zezhi Tang</h2>
+      <h1 class="profile-name">Zezhi Tang</h1>
       <div class="affiliation">
         <p>Department of Computer Science</p>
         <p>University College London</p>
@@ -56,27 +56,27 @@
     </aside>
 
     <article class="home-content">
-        <section class="intro-copy"><h1 class="lab-heading"><span class="lab-line"><b class="lab-emphasis">E</b>mbodied</span> <span class="lab-line"><b class="lab-emphasis">R</b>einforcement</span> <span class="lab-line"><b class="lab-emphasis">L</b>earning Lab</span></h1>
-            <p>I am an Assistant Professor in Robotics and Artificial Intelligence in the Department of Computer Science at University College London, where I lead the <b class="lab-emphasis">E</b>mbodied <b class="lab-emphasis">R</b>einforcement <b class="lab-emphasis">L</b>earning (<strong class="lab-emphasis">ERL</strong>) Lab.</p>
+        <section class="intro-copy">
+            <p>I am an Assistant Professor in Robotics and Artificial Intelligence in the Department of Computer Science at University College London, where I lead the Embodied Reinforcement Learning (ERL) Lab.</p>
             <p>Our research explores how intelligent agents can learn, reason, and improve through interaction with the physical world. We work at the intersection of reinforcement learning, adaptive dynamic programming, robot learning, and control.</p>
             <p>A central goal of our work is to connect perception and action: building embodied systems that can understand their environment, make robust decisions, and operate beyond controlled demonstrations.</p>
         </section>
 
         <section class="research-block">
-            <h2>Embodied learning and intelligent control</h2>
+            <h1>Embodied learning and intelligent control</h1>
             <p>We develop learning and control methods for robotic systems operating under uncertainty, including robust reinforcement learning, disturbance rejection, vision-language-action policies, and real-world manipulation.</p>
 
         </section>
 
         <section class="research-block">
-            <h2>Open-source research infrastructure</h2>
+            <h1>Open-source research infrastructure</h1>
             <p>We develop reusable research workflows alongside our scientific work. Explore <strong><a href="https://github.com/UCL-ERL/skills" target="_blank" rel="noopener noreferrer">ERL Research Skills</a></strong>, our open-source skill system for literature discovery, experiments, paper writing, scientific review, and Robotics &amp; AI engineering.</p>
         </section>
 
         <section class="research-block">
-            <h2>Interested in joining? Fill in the form.</h2>
+            <h1>Interested in joining? Fill in the form.</h1>
             <p> We welcome applications from prospective PhD students and research assistants, including undergraduate and postgraduate students.</p>
-            <p>Please fill the <strong><a href="#contact/lab" data-destination="contact">Contact Form </a></strong>to contact us.</p>
+            <p>Please fill the <strong><a href="#contact" data-destination="contact">Contact Form </a></strong>to contact us.</p>
 
 
         </section>
@@ -173,12 +173,17 @@
             </ol>
         </section>
     </main></template>
-<template id="template-contact/lab"><main class="wrap page-main contact-page" data-route="contact/lab"><nav class="section-nav" aria-label="contact sections"><a href="#contact/lab" aria-current="page">Lab Contact</a><a href="#contact/members">Member Contact</a></nav><div class="subpage-content"><header class="page-title"><h1 tabindex="-1">Lab Contact</h1><p>We welcome conversations with students and collaborators interested in robot learning, control, and embodied AI.</p></header><dl class="contact-details">
+<template id="template-contact"><main class="wrap page-main contact-page">
+        <header class="page-title">
+            <h1>Contact</h1>
+            <p>We welcome conversations with students and collaborators interested in robot learning, control, and embodied AI.</p>
+        </header>
+        <dl class="contact-details">
             <div><dt>Email</dt><dd><a href="mailto:zezhi.tang@ucl.ac.uk">zezhi.tang@ucl.ac.uk</a></dd></div>
             <div><dt>Profile</dt><dd><a href="https://profiles.ucl.ac.uk/101536-zezhi-tang/about" target="_blank" rel="noopener noreferrer">UCL Profiles — Dr Zezhi Tang</a></dd></div>
             <div><dt>Affiliation</dt><dd>Department of Computer Science<br>University College London<br>London, United Kingdom</dd></div>
 
         
-        </dl></div></main></template>
-<template id="template-contact/members"><main class="wrap page-main contact-page" data-route="contact/members"><nav class="section-nav" aria-label="contact sections"><a href="#contact/lab">Lab Contact</a><a href="#contact/members" aria-current="page">Member Contact</a></nav><div class="subpage-content"><header class="page-title"><h1 tabindex="-1">Member Contact</h1><p>We welcome conversations with students and collaborators interested in robot learning, control, and embodied AI.</p></header><dl class="contact-details"><div class="lead-contact"><dt>Leader</dt><dd class="member-list"><a class="highlight-name" href="https://profiles.ucl.ac.uk/101536-zezhi-tang/about" target="_blank" rel="noopener noreferrer">Zezhi Tang</a><a href="mailto:zezhi.tang@ucl.ac.uk">zezhi.tang@ucl.ac.uk</a></dd></div><div class="members-section"><dt>Members</dt><dd class="contact-groups"><table class="contact-roster"><caption>PhD</caption><tbody><tr><th scope="row"><a class="highlight-name" href="#group/phd?member=bojun-long">Bojun Long</a></th><td><a href="mailto:bojun.long.25@ucl.ac.uk">bojun.long.25@ucl.ac.uk</a></td></tr><tr><th scope="row"><a class="highlight-name" href="#group/phd?member=zonghao-yan">Zonghao Yan</a></th><td><a href="mailto:z.yan.26@ucl.ac.uk">z.yan.26@ucl.ac.uk</a></td></tr><tr><th scope="row"><a class="highlight-name" href="#group/phd?member=xuanlu-zhao">Xuanlu Zhao</a></th><td><a href="mailto:xuanlu.zhao.26@ucl.ac.uk">xuanlu.zhao.26@ucl.ac.uk</a></td></tr><tr><th scope="row"><a class="highlight-name" href="#group/phd?member=hanbo-ma">Hanbo Ma</a></th><td><a href="mailto:hanbo.ma@postgrad.manchester.ac.uk">hanbo.ma@postgrad.manchester.ac.uk</a></td></tr><tr><th scope="row"><a class="highlight-name" href="#group/phd?member=mingyi-ma">Mingyi Ma</a></th><td><a href="mailto:my-ma23@mails.tsinghua.edu.cn">my-ma23@mails.tsinghua.edu.cn</a></td></tr><tr><th scope="row"><a class="highlight-name" href="#group/phd?member=fei-wang">Fei Wang</a></th><td><a href="mailto:wangfei_hangzhou@zju.edu.cn">wangfei_hangzhou@zju.edu.cn</a></td></tr><tr><th scope="row"><a class="highlight-name" href="#group/phd?member=zilin-wang">Zilin Wang</a></th><td><a href="mailto:zilinwang@stu.hit.edu.cn">zilinwang@stu.hit.edu.cn</a></td></tr></tbody></table><table class="contact-roster"><caption>Postgrad. &amp; Undergrad.</caption><tbody><tr><th scope="row"><a class="highlight-name" href="https://nevinrock.wiki/whoami" target="_blank" rel="noopener noreferrer">Ningwei Bai</a></th><td><a href="mailto:ningwei.bai.23@ucl.ac.uk">ningwei.bai.23@ucl.ac.uk</a></td></tr><tr><th scope="row"><a class="highlight-name" href="#group/postgraduates-undergraduates?member=zhuang-jiang">Zhuang Jiang</a></th><td><a href="mailto:zhuang.jiang.25@ucl.ac.uk">zhuang.jiang.25@ucl.ac.uk</a></td></tr><tr><th scope="row"><a class="highlight-name" href="#group/postgraduates-undergraduates?member=gary-li">Gary Li</a></th><td><a href="mailto:gary.li.24@ucl.ac.uk">gary.li.24@ucl.ac.uk</a></td></tr><tr><th scope="row"><a class="highlight-name" href="https://ylhaichen.github.io/" target="_blank" rel="noopener noreferrer">Liuhaichen Yang</a></th><td><a href="mailto:liuhaichen.yang.23@ucl.ac.uk">liuhaichen.yang.23@ucl.ac.uk</a></td></tr><tr><th scope="row"><a class="highlight-name" href="#group/postgraduates-undergraduates?member=qichen-yin">Qichen Yin</a></th><td><a href="mailto:yin.yin.24@ucl.ac.uk">yin.yin.24@ucl.ac.uk</a></td></tr></tbody></table></dd></div></dl></div></main></template>
+        </dl>
+    </main></template>
 <script src="assets/js/site.js"></script></body></html>

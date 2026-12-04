@@ -176,6 +176,7 @@ const outlet = document.querySelector('#content');
 const nav = [...document.querySelectorAll('.main-nav [data-destination]')];
 let currentPage;
 let transition;
+let homeRouteMotion;
 let navigationId = 0;
 let groupNavObserver;
 
@@ -300,12 +301,34 @@ function render(page) {
   currentPage = page;
 }
 
+function transitionHomeRoute(page, id) {
+  const outgoing = outlet.querySelector('main').animate([
+    {opacity:1, transform:'translateY(0)'},
+    {opacity:0.2, transform:'translateY(-6px)'}
+  ], {id:'home-route-out', duration:65, easing:'ease-in', fill:'forwards'});
+  homeRouteMotion = outgoing;
+  outgoing.onfinish = () => {
+    if (id !== navigationId) return;
+    render(page);
+    const incoming = outlet.querySelector('main').animate([
+      {opacity:0.2, transform:'translateY(6px)'},
+      {opacity:1, transform:'translateY(0)'}
+    ], {id:'home-route-in', duration:120, easing:'ease-out'});
+    homeRouteMotion = incoming;
+    incoming.onfinish = () => {
+      if (homeRouteMotion === incoming) homeRouteMotion = undefined;
+    };
+  };
+}
+
 function update() {
   stopRosterScroll();
   const route = location.hash.slice(1).replace(/^[AB]\//,'').split('?')[0];
-  const migrated = ['group/phd','group/postgraduates-undergraduates'].includes(route) ? 'group' : route === 'contact' ? 'contact/lab' : route;
+  const migrated = ['group/phd','group/postgraduates-undergraduates'].includes(route) ? 'group' : ['contact/lab','contact/members'].includes(route) ? 'contact' : route;
   const page = /^publication\/\d{4}$/.test(migrated) ? 'publication' : document.getElementById('template-' + migrated) ? migrated : 'home';
   const id = ++navigationId;
+  homeRouteMotion?.cancel();
+  homeRouteMotion = undefined;
   if (transition) transition.skipTransition();
   delete document.documentElement.dataset.subpageSlide;
   if (currentPage === page) {
@@ -313,7 +336,10 @@ function update() {
     if (page === 'group') goToRoster(true);
     return;
   }
-  if (currentPage && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const animate = currentPage && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (animate && (page === 'home' || currentPage === 'home')) {
+    transitionHomeRoute(page,id);
+  } else if (animate && document.startViewTransition) {
     const tabs = [...outlet.querySelectorAll('.section-nav a')].map(link => link.hash.slice(1));
     if (tabs.includes(currentPage) && tabs.includes(page)) {
       document.documentElement.dataset.subpageSlide = tabs.indexOf(page) > tabs.indexOf(currentPage) ? 'forward' : 'backward';
