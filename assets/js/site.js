@@ -24,53 +24,6 @@ function showPublications() {
 }
 
 
-const branches = [...document.querySelectorAll('.nav-branch')];
-function fitBranchMenus() {
-  const rightEdge = document.querySelector('.site-header').getBoundingClientRect().right;
-  for (const branch of branches) {
-    const menu = branch.querySelector('.branch-menu');
-    const room = Math.floor(rightEdge - menu.getBoundingClientRect().left - 8);
-    menu.style.setProperty('--menu-room',room + 'px');
-  }
-}
-fitBranchMenus();
-new ResizeObserver(fitBranchMenus).observe(document.querySelector('.site-header'));
-function openBranch(active) {
-  if (active) fitBranchMenus();
-  for (const branch of branches) {
-    branch.querySelector('.branch-menu').inert = branch !== active;
-    branch.querySelector('button').setAttribute('aria-expanded',String(branch === active));
-  }
-}
-for (const branch of branches) {
-  const button = branch.querySelector('button');
-  const menu = branch.querySelector('.branch-menu');
-  let pinned = false;
-  branch.addEventListener('pointerenter',e=>{ if(e.pointerType==='mouse') {pinned=false; openBranch(branch);} });
-  branch.addEventListener('pointerleave',e=>{
-    if(e.pointerType==='mouse' && !pinned && !menu.contains(document.activeElement) && !menu.inert) openBranch(null);
-  });
-  button.addEventListener('click',event=>{
-    const close = !menu.inert && (pinned || event.detail===0);
-    pinned = !close;
-    openBranch(close ? null : branch);
-  });
-  branch.addEventListener('focusout',event=>{
-    if (!branch.contains(event.relatedTarget) && !menu.inert) { pinned=false; openBranch(null); }
-  });
-  branch.addEventListener('keydown',event=>{
-    if (event.key==='ArrowDown' && !menu.contains(event.target)) {
-      event.preventDefault(); openBranch(branch); menu.querySelector('a').focus();
-    }
-    if (event.key==='Escape' && !menu.inert) {
-      event.preventDefault(); pinned=false; openBranch(null); button.focus();
-    }
-  });
-}
-document.addEventListener('click',event=>{
-  if (!event.target.closest('.nav-branch') || event.target.closest('.nav-branch a')) openBranch(null);
-});
-
 const researchTip = document.createElement('div');
 researchTip.id = 'research-summary';
 researchTip.className = 'research-tip';
@@ -218,7 +171,7 @@ function currentRoster() {
 }
 
 function markRoster(route) {
-  for (const link of document.querySelectorAll('.group-page .section-nav a,#menu-group a')) {
+  for (const link of document.querySelectorAll('.group-page .section-nav a')) {
     if (link.hash === '#' + route) link.setAttribute('aria-current','location');
     else link.removeAttribute('aria-current');
   }
@@ -285,10 +238,6 @@ function render(page) {
   enableDetails(outlet);
   for (const link of nav) {
     if (link.dataset.destination === section) link.setAttribute('aria-current',link.hash === '#' + page ? 'page' : 'location');
-    else link.removeAttribute('aria-current');
-  }
-  for (const link of document.querySelectorAll('.branch-menu a')) {
-    if (link.hash === '#' + page) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   }
   document.title = outlet.querySelector('h1').textContent + ' | ERL';
