@@ -1,3 +1,53 @@
+const sidebarLayout = matchMedia('(width > 700px)');
+const yearColumnLayout = matchMedia('(700px < width < 1536px)');
+let previousFilterPosition;
+let filterMotion;
+
+function positionPublicationFilters() {
+  const filters = document.querySelector('main .pub-filters');
+  if (!filters) return;
+  const layout = !sidebarLayout.matches ? 'toolbar' : yearColumnLayout.matches ? 'year' : 'side';
+  const previous = previousFilterPosition;
+  const changed = previous?.element === filters && previous.layout !== layout;
+  // Measure the layout position without the offset from an unfinished slide.
+  const transform = getComputedStyle(filters).transform;
+  const offset = transform === 'none' ? {e:0,f:0} : new DOMMatrixReadOnly(transform);
+  const box = filters.getBoundingClientRect();
+  const x = box.left - offset.e;
+  const y = box.top - offset.f;
+  previousFilterPosition = {element:filters,layout,x,y};
+  if (!changed) return;
+  filterMotion?.cancel();
+  if (layout === 'toolbar' || previous.layout === 'toolbar' || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  filterMotion = filters.animate([
+    {transform:'translate(' + (previous.x + offset.e - x) + 'px,' + (previous.y + offset.f - y) + 'px)',opacity:.85},
+    {transform:'none',opacity:1}
+  ],{duration:210,easing:'cubic-bezier(.22,.68,.25,1)'});
+}
+function updateRailYear() {
+  if (!yearColumnLayout.matches || document.body.dataset.page !== 'publication') return;
+  const rail = document.querySelector('.rail-year');
+  const sections = [...document.querySelectorAll('.publication-year:not([hidden])')];
+  const top = rail.getBoundingClientRect().top + 4;
+  const current = sections.filter(section => section.getBoundingClientRect().top <= top).at(-1) || sections[0];
+  const label = current?.dataset.year || '';
+  if (rail.textContent !== label) rail.textContent = label;
+}
+function syncPublicationLayout() {
+  if (document.body.dataset.page !== 'publication') return;
+  updateRailYear();
+  positionPublicationFilters();
+}
+window.addEventListener('resize',syncPublicationLayout);
+window.addEventListener('scroll',syncPublicationLayout,{passive:true});
+sidebarLayout.addEventListener('change', () => {
+  const button = document.querySelector('.filter-toggle');
+  if (button) {
+    setFiltersOpen(button,sidebarLayout.matches);
+    showPublications();
+  }
+});
+
 function publicationURL(tab,topics,year) {
   const params = new URLSearchParams();
   for (const topic of topics) params.append('topic',topic);
@@ -19,9 +69,10 @@ function showPublications() {
   const selected = inputs.filter(input => input.checked);
   const topics = selected.map(input => input.value);
   const yearFilter = !tab && years.includes(params.get('year')) ? params.get('year') : '';
-  for (const radio of main.querySelectorAll('[name=year]')) radio.checked = radio.value === yearFilter;
   const year = tab || yearFilter;
-  main.querySelector('[data-year-filter]').hidden = Boolean(tab);
+  for (const radio of main.querySelectorAll('[name=year]')) radio.checked = radio.value === year;
+  if (sidebarLayout.matches) setFiltersOpen(main.querySelector('.filter-toggle'),true);
+  main.querySelector('[data-year-filter]').hidden = Boolean(tab) && !sidebarLayout.matches;
   for (const link of main.querySelectorAll('[data-year-tab]')) {
     link.href = publicationURL(link.dataset.yearTab,topics,'');
     if (link.dataset.yearTab === tab) link.setAttribute('aria-current','page');
@@ -52,21 +103,25 @@ function showPublications() {
     : status.join(' · ');
   main.querySelector('.pub-scope').hidden = Boolean(tab);
   main.querySelector('.pub-empty').hidden = count > 0;
+  syncPublicationLayout();
   if (previousTab !== undefined && previousTab !== tab && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     for (const result of main.querySelectorAll('.publication-year:not([hidden]),.pub-empty:not([hidden])')) {
       result.getAnimations().filter(a=>a.id==='year-fade').forEach(a=>a.cancel());
       result.animate([{opacity:0.35},{opacity:1}],{id:'year-fade',duration:180,easing:'ease-out'});
     }
   }
-  const resetURL = publicationURL(tab,[],'');
+  const resetURL = publicationURL(sidebarLayout.matches ? '' : tab,[],'');
   main.querySelector('.pub-reset').href = resetURL;
   main.querySelector('.filter-reset').onclick = () => { location.hash = resetURL; };
   const active = topics.length + Number(Boolean(yearFilter));
   main.querySelector('.filter-count').textContent = active ? ' (' + active + ')' : '';
   document.title = 'Publications' + (tab ? ' · ' + tab : '') + ' | ERL';
-  main.querySelector('.filter-panel').onchange = () => {
-    location.hash = publicationURL(tab,inputs.filter(input => input.checked).map(input => input.value),
-      main.querySelector('[name=year]:checked').value);
+  main.querySelector('.filter-panel').onchange = event => {
+    const selectedTopics = inputs.filter(input => input.checked).map(input => input.value);
+    const chosenYear = main.querySelector('[name=year]:checked').value;
+    location.hash = sidebarLayout.matches && event.target.name === 'year'
+      ? publicationURL(chosenYear,selectedTopics,'')
+      : publicationURL(tab,selectedTopics,chosenYear);
   };
 }
 
@@ -76,13 +131,13 @@ function setFiltersOpen(button, open) {
 }
 document.addEventListener('click',event=>{
   const button = document.querySelector('.filter-toggle');
-  if (!button) return;
+  if (!button || sidebarLayout.matches) return;
   if (button.contains(event.target)) setFiltersOpen(button,button.getAttribute('aria-expanded')==='false');
   else if (!event.target.closest('.pub-filters')) setFiltersOpen(button,false);
 });
 document.addEventListener('keydown',event=>{
   const button = document.querySelector('.filter-toggle[aria-expanded=true]');
-  if (event.key==='Escape' && button) {
+  if (event.key==='Escape' && button && !sidebarLayout.matches) {
     setFiltersOpen(button,false);
     button.focus();
   }
@@ -167,12 +222,13 @@ function showResearchTip(owner,summary,x,y) {
   placeResearchTip(x,y);
 }
 function setPortrait(button,open) {
-  const panel = button.querySelector('.portrait-back');
+  const panel = document.getElementById(button.getAttribute('aria-controls'));
   if (open && !panel.style.backgroundImage) {
-    const image = button.querySelector('img');
+    const image = panel.parentElement.querySelector('img');
     panel.style.backgroundImage = 'linear-gradient(125deg,rgba(30,19,39,.86),rgba(30,19,39,.76)),url("'+image.src+'")';
   }
   button.setAttribute('aria-expanded',String(open));
+  panel.inert = !open;
   panel.setAttribute('aria-hidden',String(!open));
   if (open) button.setAttribute('aria-describedby',panel.id);
   else button.removeAttribute('aria-describedby');
@@ -180,19 +236,21 @@ function setPortrait(button,open) {
 function enableDetails(root) {
   hideResearchTip();
   for (const button of root.querySelectorAll('.portrait-flip')) {
-    button.addEventListener('pointerenter',event=>{
-      if (event.pointerType==='mouse') setPortrait(button,true);
-    });
-    button.addEventListener('pointerleave',event=>{
-      if (event.pointerType==='mouse') setPortrait(button,false);
-    });
     button.addEventListener('click',()=>{
       for (const other of root.querySelectorAll('.portrait-flip[aria-expanded=true]')) {
         if (other!==button) setPortrait(other,false);
       }
       setPortrait(button,button.getAttribute('aria-expanded')!=='true');
     });
-    button.addEventListener('blur',()=>setPortrait(button,false));
+    const card = button.closest('.portrait-card');
+    card.querySelector('.portrait-back').addEventListener('click',event=>{
+      if (event.target.closest('a')) return;
+      button.focus({preventScroll:true});
+      setPortrait(button,false);
+    });
+    card.addEventListener('focusout',event=>{
+      if (event.relatedTarget && !card.contains(event.relatedTarget)) setPortrait(button,false);
+    });
   }
   for (const owner of root.querySelectorAll('.pub-list a[data-summary]')) {
     const summary = owner.dataset.summary;
@@ -217,7 +275,10 @@ document.addEventListener('keydown',event=>{
   if (event.key==='Escape') {
     dismissedOwner = tipOwner;
     hideResearchTip();
-    document.querySelectorAll('.portrait-flip[aria-expanded=true]').forEach(b=>setPortrait(b,false));
+    document.querySelectorAll('.portrait-flip[aria-expanded=true]').forEach(b=>{
+      if (b.parentElement.contains(document.activeElement)) b.focus({preventScroll:true});
+      setPortrait(b,false);
+    });
   }
 });
 window.addEventListener('hashchange',hideResearchTip);
@@ -229,6 +290,19 @@ const nav = [...document.querySelectorAll('.main-nav [data-destination]')];
 let currentPage;
 let transition;
 let navigationId = 0;
+
+function showLinkedMember() {
+  const slug = new URLSearchParams(location.hash.split('?')[1]).get('member');
+  const button = slug && document.getElementById('bio-' + slug)?.closest('.portrait-card')?.querySelector('.portrait-flip');
+  for (const other of outlet.querySelectorAll('.portrait-flip[aria-expanded=true]')) {
+    if (other !== button) setPortrait(other,false);
+  }
+  if (!button) return false;
+  setPortrait(button,true);
+  button.focus({preventScroll:true});
+  button.closest('.person').scrollIntoView({block:'center',behavior:'instant'});
+  return true;
+}
 
 function render(page) {
   const section = page.split('/')[0];
@@ -247,8 +321,10 @@ function render(page) {
   }
   document.title = outlet.querySelector('h1').textContent + ' | ERL';
   if (page === 'publication') showPublications();
-  if (focusHeading) outlet.querySelector('h1[tabindex]')?.focus({preventScroll:true});
-  window.scrollTo(0,0);
+  if (section !== 'group' || !showLinkedMember()) {
+    if (focusHeading) outlet.querySelector('h1[tabindex]')?.focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
   currentPage = page;
 }
 
@@ -261,6 +337,7 @@ function update() {
   delete document.documentElement.dataset.subpageSlide;
   if (currentPage === page) {
     if (page === 'publication') showPublications();
+    if (page.startsWith('group/')) showLinkedMember();
     return;
   }
   if (currentPage && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
