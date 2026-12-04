@@ -1,147 +1,28 @@
-const sidebarLayout = matchMedia('(width > 700px)');
-const yearColumnLayout = matchMedia('(700px < width < 1536px)');
-let previousFilterPosition;
-let filterMotion;
-
-function positionPublicationFilters() {
-  const filters = document.querySelector('main .pub-filters');
-  if (!filters) return;
-  const layout = !sidebarLayout.matches ? 'toolbar' : yearColumnLayout.matches ? 'year' : 'side';
-  const previous = previousFilterPosition;
-  const changed = previous?.element === filters && previous.layout !== layout;
-  // Measure the layout position without the offset from an unfinished slide.
-  const transform = getComputedStyle(filters).transform;
-  const offset = transform === 'none' ? {e:0,f:0} : new DOMMatrixReadOnly(transform);
-  const box = filters.getBoundingClientRect();
-  const x = box.left - offset.e;
-  const y = box.top - offset.f;
-  previousFilterPosition = {element:filters,layout,x,y};
-  if (!changed) return;
-  filterMotion?.cancel();
-  if (layout === 'toolbar' || previous.layout === 'toolbar' || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-  filterMotion = filters.animate([
-    {transform:'translate(' + (previous.x + offset.e - x) + 'px,' + (previous.y + offset.f - y) + 'px)',opacity:.85},
-    {transform:'none',opacity:1}
-  ],{duration:210,easing:'cubic-bezier(.22,.68,.25,1)'});
-}
-function updateRailYear() {
-  if (!yearColumnLayout.matches || document.body.dataset.page !== 'publication') return;
-  const rail = document.querySelector('.rail-year');
-  const sections = [...document.querySelectorAll('.publication-year:not([hidden])')];
-  const top = rail.getBoundingClientRect().top + 4;
-  const current = sections.filter(section => section.getBoundingClientRect().top <= top).at(-1) || sections[0];
-  const label = current?.dataset.year || '';
-  if (rail.textContent !== label) rail.textContent = label;
-}
-function syncPublicationLayout() {
-  if (document.body.dataset.page !== 'publication') return;
-  updateRailYear();
-  positionPublicationFilters();
-}
-window.addEventListener('resize',syncPublicationLayout);
-window.addEventListener('scroll',syncPublicationLayout,{passive:true});
-sidebarLayout.addEventListener('change', () => {
-  const button = document.querySelector('.filter-toggle');
-  if (button) {
-    setFiltersOpen(button,sidebarLayout.matches);
-    showPublications();
-  }
-});
-
-function publicationURL(tab,topics,year) {
-  const params = new URLSearchParams();
-  for (const topic of topics) params.append('topic',topic);
-  if (year && !tab) params.set('year',year);
-  return '#publication' + (tab ? '/' + tab : '') + (params.size ? '?' + params : '');
-}
-
 function showPublications() {
   const main = document.querySelector('main');
-  const [path,query] = location.hash.slice(1).replace(/^[AB]\//,'').split('?');
   const panels = [...main.querySelectorAll('.publication-year')];
-  const years = panels.map(panel=>panel.dataset.year);
-  const tab = years.find(y=>path==='publication/'+y) || '';
-  const previousTab = main.querySelector('[data-year-tab][aria-current]')?.dataset.yearTab;
-  const params = new URLSearchParams(query);
-  const inputs = [...main.querySelectorAll('[name=topic]')];
-  const requested = new Set(params.getAll('topic'));
-  for (const input of inputs) input.checked = requested.has(input.value);
-  const selected = inputs.filter(input => input.checked);
-  const topics = selected.map(input => input.value);
-  const yearFilter = !tab && years.includes(params.get('year')) ? params.get('year') : '';
-  const year = tab || yearFilter;
-  for (const radio of main.querySelectorAll('[name=year]')) radio.checked = radio.value === year;
-  if (sidebarLayout.matches) setFiltersOpen(main.querySelector('.filter-toggle'),true);
-  main.querySelector('[data-year-filter]').hidden = Boolean(tab) && !sidebarLayout.matches;
+  const [path, query] = location.hash.split('?');
+  const requested = path.split('/').at(-1) || '';
+  const year = panels.find(p => p.dataset.year === requested)?.dataset.year ||
+    panels.find(p => p.dataset.year === new URLSearchParams(query).get('year'))?.dataset.year || '';
+  const previous = main.querySelector('[data-year-tab][aria-current]')?.dataset.yearTab;
+  for (const panel of panels) {
+    panel.hidden = Boolean(year && panel.dataset.year !== year);
+  }
   for (const link of main.querySelectorAll('[data-year-tab]')) {
-    link.href = publicationURL(link.dataset.yearTab,topics,'');
-    if (link.dataset.yearTab === tab) link.setAttribute('aria-current','page');
+    if (link.dataset.yearTab === year) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   }
-  const exact = [], related = [];
-  for (const panel of panels) {
-    for (const item of panel.querySelectorAll('[data-topics]')) {
-      item.hidden = true;
-      if (year && panel.dataset.year !== year) continue;
-      const tags = item.dataset.topics.split(' ');
-      const hits = topics.filter(topic => tags.includes(topic)).length;
-      if (hits === topics.length) exact.push(item);
-      else if (hits > 0) related.push(item);
+  main.querySelector('.pub-scope').hidden = Boolean(year);
+  document.title = 'Selected Publication' + (year ? ' · ' + year : '') + ' | ERL';
+  if (previous !== undefined && previous !== year) window.scrollTo(0,0);
+  if (previous !== undefined && previous !== year && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (const panel of panels.filter(p => !p.hidden)) {
+      panel.animate([{opacity:.35},{opacity:1}],{duration:180,easing:'ease-out'});
     }
   }
-  const recommendations = exact.length === 0 && related.length > 0;
-  const results = recommendations ? related : exact;
-  for (const item of results) item.hidden = false;
-  for (const panel of panels) panel.hidden = !panel.querySelector('[data-topics]:not([hidden])');
-  const count = results.length;
-  const status = [count + (count === 1 ? ' publication' : ' publications')];
-  if (topics.length === 1) status.push(selected[0].labels[0].textContent);
-  if (topics.length > 1) status.push(topics.length + ' research areas');
-  if (year) status.push(year);
-  main.querySelector('.pub-status').textContent = recommendations
-    ? 'No exact matches. We recommend the following publications (' + count + '):'
-    : status.join(' · ');
-  main.querySelector('.pub-scope').hidden = Boolean(tab);
-  main.querySelector('.pub-empty').hidden = count > 0;
-  syncPublicationLayout();
-  if (previousTab !== undefined && previousTab !== tab && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    for (const result of main.querySelectorAll('.publication-year:not([hidden]),.pub-empty:not([hidden])')) {
-      result.getAnimations().filter(a=>a.id==='year-fade').forEach(a=>a.cancel());
-      result.animate([{opacity:0.35},{opacity:1}],{id:'year-fade',duration:180,easing:'ease-out'});
-    }
-  }
-  const resetURL = publicationURL(sidebarLayout.matches ? '' : tab,[],'');
-  main.querySelector('.pub-reset').href = resetURL;
-  main.querySelector('.filter-reset').onclick = () => { location.hash = resetURL; };
-  const active = topics.length + Number(Boolean(yearFilter));
-  main.querySelector('.filter-count').textContent = active ? ' (' + active + ')' : '';
-  document.title = 'Publications' + (tab ? ' · ' + tab : '') + ' | ERL';
-  main.querySelector('.filter-panel').onchange = event => {
-    const selectedTopics = inputs.filter(input => input.checked).map(input => input.value);
-    const chosenYear = main.querySelector('[name=year]:checked').value;
-    location.hash = sidebarLayout.matches && event.target.name === 'year'
-      ? publicationURL(chosenYear,selectedTopics,'')
-      : publicationURL(tab,selectedTopics,chosenYear);
-  };
 }
 
-function setFiltersOpen(button, open) {
-  button.setAttribute('aria-expanded',String(open));
-  document.getElementById(button.getAttribute('aria-controls')).inert = !open;
-}
-document.addEventListener('click',event=>{
-  const button = document.querySelector('.filter-toggle');
-  if (!button || sidebarLayout.matches) return;
-  if (button.contains(event.target)) setFiltersOpen(button,button.getAttribute('aria-expanded')==='false');
-  else if (!event.target.closest('.pub-filters')) setFiltersOpen(button,false);
-});
-document.addEventListener('keydown',event=>{
-  const button = document.querySelector('.filter-toggle[aria-expanded=true]');
-  if (event.key==='Escape' && button && !sidebarLayout.matches) {
-    setFiltersOpen(button,false);
-    button.focus();
-  }
-});
 
 const branches = [...document.querySelectorAll('.nav-branch')];
 function fitBranchMenus() {
@@ -223,10 +104,6 @@ function showResearchTip(owner,summary,x,y) {
 }
 function setPortrait(button,open) {
   const panel = document.getElementById(button.getAttribute('aria-controls'));
-  if (open && !panel.style.backgroundImage) {
-    const image = panel.parentElement.querySelector('img');
-    panel.style.backgroundImage = 'linear-gradient(125deg,rgba(30,19,39,.86),rgba(30,19,39,.76)),url("'+image.src+'")';
-  }
   button.setAttribute('aria-expanded',String(open));
   panel.inert = !open;
   panel.setAttribute('aria-hidden',String(!open));
@@ -236,20 +113,30 @@ function setPortrait(button,open) {
 function enableDetails(root) {
   hideResearchTip();
   for (const button of root.querySelectorAll('.portrait-flip')) {
-    button.addEventListener('click',()=>{
+    const card = button.closest('.portrait-card');
+    function openDetails() {
       for (const other of root.querySelectorAll('.portrait-flip[aria-expanded=true]')) {
         if (other!==button) setPortrait(other,false);
       }
-      setPortrait(button,button.getAttribute('aria-expanded')!=='true');
+      setPortrait(button,true);
+    }
+    card.addEventListener('pointerenter',event=>{
+      if (event.pointerType==='mouse' && matchMedia('(any-hover:hover)').matches) openDetails();
     });
-    const card = button.closest('.portrait-card');
+    card.addEventListener('pointerleave',event=>{
+      if (event.pointerType==='mouse' && !card.matches(':has(:focus-visible)')) setPortrait(button,false);
+    });
+    button.addEventListener('click',()=>{
+      if (button.getAttribute('aria-expanded')==='true') setPortrait(button,false);
+      else openDetails();
+    });
     card.querySelector('.portrait-back').addEventListener('click',event=>{
-      if (event.target.closest('a')) return;
+      if (event.target.closest('a') || event.pointerType==='mouse') return;
       button.focus({preventScroll:true});
       setPortrait(button,false);
     });
     card.addEventListener('focusout',event=>{
-      if (event.relatedTarget && !card.contains(event.relatedTarget)) setPortrait(button,false);
+      if (!card.contains(event.relatedTarget)) setPortrait(button,false);
     });
   }
   for (const owner of root.querySelectorAll('.pub-list a[data-summary]')) {
@@ -303,6 +190,7 @@ function fitGroupNavigation(bar) {
         parseFloat(style.paddingRight) + parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth);
     }
     bar.toggleAttribute('data-compact',required > bar.getBoundingClientRect().width);
+    bar.parentElement.style.setProperty('--roster-nav-height',bar.getBoundingClientRect().height+'px');
   }
   measure();
   groupNavObserver = new ResizeObserver(measure);
@@ -323,6 +211,68 @@ function showLinkedMember() {
   return true;
 }
 
+function currentRoster() {
+  const path = location.hash.split('?')[0].replace(/^#(?:[AB]\/)?/,'');
+  return path === 'group/postgraduates-undergraduates' ? path : 'group/phd';
+}
+
+function markRoster(route) {
+  for (const link of document.querySelectorAll('.group-page .section-nav a,#menu-group a')) {
+    if (link.hash === '#' + route) link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
+  }
+}
+
+let rosterScrollFrame;
+function stopRosterScroll() {
+  cancelAnimationFrame(rosterScrollFrame);
+}
+function scrollToRoster(section) {
+  stopRosterScroll();
+  const start = window.scrollY;
+  const duration = matchMedia('(prefers-reduced-motion:reduce)').matches ? 120 : 280;
+  const started = performance.now();
+  function step(now) {
+    const progress = Math.min(1,Math.max(0,(now - started) / duration));
+    const ease = progress * progress * (3 - 2 * progress);
+    const margin = parseFloat(getComputedStyle(section).scrollMarginTop);
+    const end = window.scrollY + section.getBoundingClientRect().top - margin;
+    window.scrollTo({top:start + (end - start) * ease,behavior:'instant'});
+    if (progress < 1) rosterScrollFrame = requestAnimationFrame(step);
+  }
+  rosterScrollFrame = requestAnimationFrame(step);
+}
+window.addEventListener('wheel',stopRosterScroll,{passive:true});
+window.addEventListener('touchstart',stopRosterScroll,{passive:true});
+
+function goToRoster(smooth) {
+  const route = currentRoster();
+  const section = outlet.querySelector('.roster-section[data-route="'+route+'"]');
+  markRoster(route);
+  if (showLinkedMember()) return;
+  if (smooth || route !== 'group/phd') {
+    section.querySelector('h1').focus({preventScroll:true});
+    if (smooth) scrollToRoster(section);
+    else section.scrollIntoView({block:'start',behavior:'instant'});
+  } else window.scrollTo(0,0);
+}
+
+window.addEventListener('scroll',()=>{
+  if (currentPage !== 'group') return;
+  const sections = [...outlet.querySelectorAll('.roster-section')];
+  const navBottom = outlet.querySelector('.section-nav').getBoundingClientRect().bottom;
+  const active = sections.filter(section=>section.getBoundingClientRect().top <= navBottom + 40).at(-1) || sections[0];
+  markRoster(active.dataset.route);
+},{passive:true});
+document.addEventListener('click',event=>{
+  const link = event.target.closest('a');
+  if (currentPage === 'group' && link?.hash.startsWith('#group/') && link.hash === location.hash &&
+      !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+    event.preventDefault();
+    goToRoster(true);
+  }
+});
+
 function render(page) {
   const section = page.split('/')[0];
   const focusHeading = outlet.contains(document.activeElement);
@@ -342,7 +292,8 @@ function render(page) {
   }
   document.title = outlet.querySelector('h1').textContent + ' | ERL';
   if (page === 'publication') showPublications();
-  if (section !== 'group' || !showLinkedMember()) {
+  if (section === 'group') goToRoster(false);
+  else {
     if (focusHeading) outlet.querySelector('h1[tabindex]')?.focus({preventScroll:true});
     window.scrollTo(0,0);
   }
@@ -350,15 +301,16 @@ function render(page) {
 }
 
 function update() {
+  stopRosterScroll();
   const route = location.hash.slice(1).replace(/^[AB]\//,'').split('?')[0];
-  const migrated = route === 'group' ? 'group/phd' : route === 'contact' ? 'contact/lab' : route;
+  const migrated = ['group/phd','group/postgraduates-undergraduates'].includes(route) ? 'group' : route === 'contact' ? 'contact/lab' : route;
   const page = /^publication\/\d{4}$/.test(migrated) ? 'publication' : document.getElementById('template-' + migrated) ? migrated : 'home';
   const id = ++navigationId;
   if (transition) transition.skipTransition();
   delete document.documentElement.dataset.subpageSlide;
   if (currentPage === page) {
     if (page === 'publication') showPublications();
-    if (page.startsWith('group/')) showLinkedMember();
+    if (page === 'group') goToRoster(true);
     return;
   }
   if (currentPage && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
