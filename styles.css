@@ -875,6 +875,10 @@ body .pub-list li { border-bottom:1px solid #ded8e0; padding:0 0 16px; margin-bo
 body .people-section h2 { border-left:3px solid var(--accent); padding-left:12px; }
 body .contact-details dt { color:var(--accent); }
 @media (max-width:700px) {
+  .group-page .person { --member-text-size:1.3125rem; }
+  .group-page .person h3,.group-page .portrait-back { font-size:var(--member-text-size); }
+  .group-page .portrait-back { overflow-wrap:anywhere; }
+  .group-page .bio-label { font-size:1em; }
   .home-layout { display:block; padding-top:12px; }
   .home-layout .profile-column {
     position:sticky; top:env(safe-area-inset-top,0px); z-index:2;
