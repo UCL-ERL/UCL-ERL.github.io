@@ -240,7 +240,9 @@ function render(page) {
     if (link.dataset.destination === section) link.setAttribute('aria-current',link.hash === '#' + page ? 'page' : 'location');
     else link.removeAttribute('aria-current');
   }
-  document.title = outlet.querySelector('h1').textContent + ' | ERL';
+  document.title = page === 'home'
+  ? 'Embodied Reinforcement Learning Lab (ERL) | UCL'
+  : outlet.querySelector('h1').textContent + ' | ERL';
   if (page === 'publication') showPublications();
   if (section === 'group') goToRoster(false);
   else {
