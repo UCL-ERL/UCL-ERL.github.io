@@ -733,12 +733,6 @@ body { --accent:#46275d; --link:#543366; --profile-link:#4454ca; --muted:#615e66
 .main-nav a:is([aria-current],:focus-visible)::after { transform:scaleX(1); }
 @media (hover:hover) { .main-nav a:hover::after { transform:scaleX(1); } }
 .main-nav a[data-destination=home]::after, body[data-page=home] .main-nav a::after { height:3px; }
-body[data-page=home] :is(.lab-brand,.ucl-brand) { position:relative; }
-body[data-page=home] :is(.lab-brand,.ucl-brand)::after {
-  content:""; position:absolute; inset:auto 0 -3px; height:3px; background:var(--accent);
-  transform:scaleX(0); transform-origin:left; transition:transform 120ms ease-out;
-}
-body[data-page=home] :is(.lab-brand,.ucl-brand):is(:hover,:focus-visible)::after { transform:scaleX(1); }
 .page-title { margin-bottom:34px; }
 [data-route="group/postgraduates-undergraduates"] .page-title {
   container-type:inline-size;
@@ -857,7 +851,7 @@ body .contact-details dt { color:var(--accent); }
   .page-title h1 { font-size:38px; }
   .page-title > p { justify-self:start; width:100%; text-align:left; }
 }
-@media (prefers-reduced-motion:reduce) { .main-nav a::after,body[data-page=home] :is(.lab-brand,.ucl-brand)::after,:is(.section-nav,.home-layout,.person h3,.pub-list,.contact-details) a { transition:none; } }
+@media (prefers-reduced-motion:reduce) { .main-nav a::after,:is(.section-nav,.home-layout,.person h3,.pub-list,.contact-details) a { transition:none; } }
 
 :root { color-scheme:light; }
 :root[data-theme=dark] { color-scheme:dark; --paper:#1b1920; --ink:#e1dbe4; --heading:#faf4fc; --rule:#4a414e; }
