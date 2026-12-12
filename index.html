@@ -1,4 +1,58 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Embodied Reinforcement Learning Lab</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Embodied Reinforcement Learning Lab (ERL) | Zezhi Tang | UCL</title>
+<meta name="description" content="Dr Zezhi Tang leads the Embodied Reinforcement Learning Lab (ERL) at University College London (UCL). We study robot learning, embodied AI and intelligent control.">
+<link rel="canonical" href="https://ucl-erl.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Embodied Reinforcement Learning Lab">
+<meta property="og:title" content="Embodied Reinforcement Learning Lab (ERL) | Zezhi Tang | UCL">
+<meta property="og:description" content="Dr Zezhi Tang leads the Embodied Reinforcement Learning Lab (ERL) at University College London (UCL). We study robot learning, embodied AI and intelligent control.">
+<meta property="og:url" content="https://ucl-erl.github.io/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://ucl-erl.github.io/#website",
+      "url": "https://ucl-erl.github.io/",
+      "name": "Embodied Reinforcement Learning Lab",
+      "alternateName": ["UCL ERL", "ERL"],
+      "publisher": {"@id": "https://ucl-erl.github.io/#lab"},
+      "about": [
+        {"@id": "https://ucl-erl.github.io/#lab"},
+        {"@id": "https://ucl-erl.github.io/#zezhi-tang"}
+      ]
+    },
+    {
+      "@type": "ResearchOrganization",
+      "@id": "https://ucl-erl.github.io/#lab",
+      "name": "Embodied Reinforcement Learning Lab",
+      "alternateName": ["ERL", "UCL ERL"],
+      "url": "https://ucl-erl.github.io/",
+      "sameAs": ["https://github.com/UCL-ERL"],
+      "description": "The Embodied Reinforcement Learning Lab (ERL) is led by Dr Zezhi Tang in the Department of Computer Science at University College London.",
+      "parentOrganization": {
+        "@type": "CollegeOrUniversity",
+        "@id": "https://www.ucl.ac.uk/#university",
+        "name": "University College London",
+        "alternateName": "UCL",
+        "url": "https://www.ucl.ac.uk/"
+      },
+      "member": {"@id": "https://ucl-erl.github.io/#zezhi-tang"}
+    },
+    {
+      "@type": "Person",
+      "@id": "https://ucl-erl.github.io/#zezhi-tang",
+      "name": "Zezhi Tang",
+      "honorificPrefix": "Dr",
+      "sameAs": ["https://profiles.ucl.ac.uk/101536-zezhi-tang/about"],
+      "image": "https://ucl-erl.github.io/assets/people/zezhi_tang.jpg",
+      "worksFor": {"@id": "https://www.ucl.ac.uk/#university"},
+      "affiliation": {"@id": "https://ucl-erl.github.io/#lab"}
+    }
+  ]
+}
+</script>
 <script src="assets/js/theme.js"></script><link rel="stylesheet" href="styles.css"></head><body>
 <header class="site-header">
         <div class="wrap header-layout">
@@ -30,17 +84,7 @@
 
         </div>
     </header>
-<div id="content"></div>
-<footer class="wrap footer">© 2026 ERL · University College London</footer>
-<div class="theme-controls" lang="zh-CN">
-  <button type="button" id="theme-toggle" aria-label="切换深浅色主题">
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
-      <g class="sun"><circle cx="12" cy="12" r="3.8"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
-      <path class="moon" d="M20.7 14A8.9 8.9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"/>
-    </svg>
-  </button>
-</div>
-<template id="template-home"><main class="wrap home-layout">
+<div id="content"><main class="wrap home-layout">
     <aside class="profile-column">
       <img class="lead-portrait" src="assets/people/zezhi_tang.jpg" alt="Portrait of Dr Zezhi Tang" />
       <h1 class="profile-name">Zezhi Tang</h1>
@@ -82,7 +126,27 @@
         </section>
 
     </article>
-  </main></template>
+  </main></div>
+<template id="template-home"></template>
+<script>
+  // Keep the initial HTML readable without JS. On deep links, move the
+  // homepage out of view before the router loads to avoid a flash of Home.
+  {
+    const home = document.querySelector('#content > main');
+    const deepLink = location.hash && location.hash !== '#home';
+    document.getElementById('template-home').content.append(deepLink ? home : home.cloneNode(true));
+  }
+</script>
+<footer class="wrap footer">© 2026 ERL · University College London</footer>
+<div class="theme-controls" lang="zh-CN">
+  <button type="button" id="theme-toggle" aria-label="切换深浅色主题">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+      <g class="sun"><circle cx="12" cy="12" r="3.8"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+      <path class="moon" d="M20.7 14A8.9 8.9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"/>
+    </svg>
+  </button>
+</div>
+
 <template id="template-group"><main class="wrap page-main group-page" data-route="group"><nav class="section-nav" aria-label="group sections"><a href="#group/phd" aria-current="page"><span class="group-label-full">PhD Students</span><span class="group-label-short">PhD Student</span></a><a href="#group/postgraduates-undergraduates"><span class="group-label-full">Postgraduate &amp; Undergraduate Students</span><span class="group-label-short">Post&amp;Undergrad.</span></a></nav><section class="roster-section" data-route="group/phd" aria-labelledby="heading-phd"><header class="page-title"><h1 tabindex="-1" id="heading-phd">PhD Students</h1><p>Our members come from a wide range of backgrounds and bring diverse perspectives to the lab.</p></header><p class="member-tap-hint">Tap a photo to view details</p><div class="people-grid"><article class="person"><span class="portrait-card"><button type="button" class="portrait-flip" aria-label="Profile details for Bojun Long" aria-controls="bio-bojun-long" aria-expanded="false"></button><span class="portrait-turn"><img src="assets/people/bojun-long.jpg" alt="Bojun Long" loading="lazy"><span id="bio-bojun-long" class="portrait-back" inert aria-hidden="true"><span class="bio-field"><span class="bio-label">Affiliation</span>Department of Computer Science<br>University College London</span><span class="bio-field"><span class="bio-label">Membership</span>ERL member</span><span class="bio-field"><span class="bio-label">Status</span>PhD Student 1st Year</span><span class="bio-field"><span class="bio-label">Contact</span><a href="mailto:bojun.long.25@ucl.ac.uk">bojun.long.25@ucl.ac.uk</a></span></span></span></span><h3>Bojun Long</h3><p>PhD Student <span class="status">1st Year</span></p></article>
 <article class="person"><span class="portrait-card"><button type="button" class="portrait-flip" aria-label="Profile details for Zonghao Yan" aria-controls="bio-zonghao-yan" aria-expanded="false"></button><span class="portrait-turn"><img src="assets/people/zonghao-yan.jpg" alt="Zonghao Yan" loading="lazy"><span id="bio-zonghao-yan" class="portrait-back" inert aria-hidden="true"><span class="bio-field"><span class="bio-label">Affiliation</span>Department of Computer Science<br>University College London</span><span class="bio-field"><span class="bio-label">Membership</span>ERL member</span><span class="bio-field"><span class="bio-label">Status</span>PhD Student 1st Year</span><span class="bio-field"><span class="bio-label">Contact</span><a href="mailto:z.yan.26@ucl.ac.uk">z.yan.26@ucl.ac.uk</a></span></span></span></span><h3>Zonghao Yan</h3><p>PhD Student <span class="status">1st Year</span></p></article>
 <article class="person"><span class="portrait-card"><button type="button" class="portrait-flip" aria-label="Profile details for Xuanlu Zhao" aria-controls="bio-xuanlu-zhao" aria-expanded="false"></button><span class="portrait-turn"><img src="assets/people/xuanlu-zhao.jpg" alt="Xuanlu Zhao" loading="lazy"><span id="bio-xuanlu-zhao" class="portrait-back" inert aria-hidden="true"><span class="bio-field"><span class="bio-label">Affiliation</span>Department of Computer Science<br>University College London</span><span class="bio-field"><span class="bio-label">Membership</span>ERL member</span><span class="bio-field"><span class="bio-label">Status</span>PhD Student 1st Year</span><span class="bio-field"><span class="bio-label">Contact</span><a href="mailto:xuanlu.zhao.26@ucl.ac.uk">xuanlu.zhao.26@ucl.ac.uk</a></span></span></span></span><h3>Xuanlu Zhao</h3><p>PhD Student <span class="status">1st Year</span></p></article>
@@ -187,4 +251,4 @@
         
         </dl>
     </main></template>
-<script src="assets/js/site.js"></script></body></html>
+<script src="assets/js/site.js?v=20261212"></script></body></html>

@@ -126,6 +126,7 @@ window.addEventListener('scroll',hideResearchTip,{passive:true});
 window.addEventListener('resize',hideResearchTip);
 
 const outlet = document.querySelector('#content');
+const homeTitle = document.title;
 const nav = [...document.querySelectorAll('.main-nav [data-destination]')];
 let currentPage;
 let transition;
@@ -231,16 +232,18 @@ function render(page) {
   const section = page.split('/')[0];
   const focusHeading = outlet.contains(document.activeElement);
   document.body.dataset.page = section;
-  const content = document.getElementById('template-' + page).content.cloneNode(true);
   groupNavObserver?.disconnect();
-  outlet.replaceChildren(content);
+  if (page !== 'home' || !outlet.querySelector('.home-layout')) {
+    const content = document.getElementById('template-' + page).content.cloneNode(true);
+    outlet.replaceChildren(content);
+  }
   if (section === 'group') fitGroupNavigation(outlet.querySelector('.section-nav'));
   enableDetails(outlet);
   for (const link of nav) {
     if (link.dataset.destination === section) link.setAttribute('aria-current',link.hash === '#' + page ? 'page' : 'location');
     else link.removeAttribute('aria-current');
   }
-  document.title = outlet.querySelector('h1').textContent + ' | ERL';
+  document.title = page === 'home' ? homeTitle : outlet.querySelector('h1').textContent + ' | ERL';
   if (page === 'publication') showPublications();
   if (section === 'group') goToRoster(false);
   else {
